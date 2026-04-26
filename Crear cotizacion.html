@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440, initial-scale=1" />
+<title>Crear cotización</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* warm off-white / ink / accent */
+    --bg:           oklch(0.985 0.003 80);
+    --bg-soft:      oklch(0.975 0.004 80);
+    --card:         #ffffff;
+    --ink:          oklch(0.22 0.005 80);
+    --ink-2:        oklch(0.40 0.006 80);
+    --ink-3:        oklch(0.56 0.006 80);
+    --ink-4:        oklch(0.72 0.005 80);
+    --hair:         oklch(0.915 0.004 80);
+    --hair-2:       oklch(0.945 0.003 80);
+    --tint:         oklch(0.965 0.008 80);
+    --accent:       oklch(0.30 0.035 255);
+    --accent-soft:  oklch(0.95 0.015 255);
+    --accent-ink:   oklch(0.38 0.05 255);
+    --ok:           oklch(0.56 0.12 150);
+    --ok-soft:      oklch(0.95 0.04 150);
+    --danger:       oklch(0.55 0.14 25);
+    --danger-soft:  oklch(0.96 0.02 25);
+    --shadow-sm:    0 1px 0 oklch(0.88 0.005 80 / .6), 0 1px 2px oklch(0 0 0 / .04);
+    --shadow-md:    0 1px 0 oklch(0.88 0.005 80 / .6), 0 6px 20px -8px oklch(0 0 0 / .12);
+    --shadow-lg:    0 30px 60px -20px oklch(0 0 0 / .25), 0 10px 20px -10px oklch(0 0 0 / .15);
+    --radius:       12px;
+    --radius-sm:    8px;
+    --radius-lg:    18px;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; padding:0; background: var(--bg); color: var(--ink);
+    font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "ss01","cv11"; font-size: 14px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif{ font-family: "Instrument Serif", "Times New Roman", serif; font-weight: 400; letter-spacing: -0.01em;}
+  .mono{ font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .num{ font-variant-numeric: tabular-nums; }
+
+  /* ===== App layout ===== */
+  .app{ display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  /* Sidebar */
+  .side{ background: var(--bg-soft); border-right: 1px solid var(--hair); padding: 22px 18px; display:flex; flex-direction:column; gap:2px; position: sticky; top:0; height:100vh;}
+  .brand{ display:flex; align-items:center; gap:10px; padding: 4px 6px 22px; }
+  .brand-mark{ width:28px; height:28px; border-radius:8px; background: var(--ink); display:grid; place-items:center; color:#fff; font-family:"Instrument Serif"; font-style:italic; font-size:18px; letter-spacing:-0.02em;}
+  .brand-name{ font-weight:600; letter-spacing:-0.01em; font-size: 15px;}
+  .brand-sub{ color:var(--ink-3); font-size: 11px; margin-top: 1px; letter-spacing: 0.04em; text-transform: uppercase;}
+  .nav-group{ padding: 10px 6px 6px; color: var(--ink-3); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-item{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius: 8px; color: var(--ink-2); cursor:pointer; font-size: 13.5px; transition: background .12s;}
+  .nav-item:hover{ background: var(--tint);}
+  .nav-item.active{ background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); font-weight:500; }
+  .nav-item svg{ width:16px; height:16px; color: var(--ink-3);}
+  .nav-item.active svg{ color: var(--ink);}
+  .side-foot{ margin-top: auto; padding: 10px 6px; display:flex; gap:10px; align-items:center; border-top: 1px solid var(--hair);}
+  .avatar{ width:30px; height:30px; border-radius:50%; background: linear-gradient(135deg, oklch(0.8 0.04 80), oklch(0.6 0.04 250)); display:grid; place-items:center; color:#fff; font-weight:600; font-size:12px;}
+
+  /* Main */
+  main{ padding: 24px 32px 80px; max-width: 1320px; }
+  .topbar{ display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding-bottom: 18px; border-bottom:1px solid var(--hair); margin-bottom: 24px;}
+  .crumbs{ color: var(--ink-3); font-size: 12px; display:flex; gap:6px; align-items:center; margin-bottom: 6px;}
+  .crumbs span{ color: var(--ink);}
+  h1{ margin:0; font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+  h1 .tag-draft{ display:inline-block; vertical-align: middle; margin-left: 10px; font-family:"Instrument Sans"; font-size:11px; font-weight:500; padding: 4px 8px; border-radius: 999px; background: var(--tint); color: var(--ink-2); border: 1px solid var(--hair); letter-spacing: 0.04em; text-transform: uppercase;}
+  .quote-meta{ display:flex; gap: 24px; margin-top: 10px; color: var(--ink-3); font-size: 12.5px;}
+  .quote-meta b{ color: var(--ink-2); font-weight: 500;}
+  .actions{ display:flex; gap:8px; align-items:center;}
+
+  /* Buttons */
+  .btn{ display:inline-flex; align-items:center; gap:8px; padding: 9px 14px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 500; cursor:pointer; border: 1px solid var(--hair); background: #fff; color: var(--ink); transition: all .14s; white-space: nowrap;}
+  .btn:hover{ background: var(--tint); border-color: var(--ink-4);}
+  .btn svg{ width:15px; height:15px;}
+  .btn-primary{ background: var(--ink); color:#fff; border-color: var(--ink);}
+  .btn-primary:hover{ background: oklch(0.12 0.006 80); border-color: oklch(0.12 0.006 80);}
+  .btn-ok{ background: var(--ok); color:#fff; border-color: var(--ok); }
+  .btn-ok:hover{ background: oklch(0.52 0.13 150); border-color: oklch(0.52 0.13 150);}
+  .btn-ghost{ border-color: transparent; background: transparent; color: var(--ink-2);}
+  .btn-ghost:hover{ background: var(--tint); color: var(--ink);}
+  .btn-danger-ghost{ border-color: transparent; background: transparent; color: var(--ink-3);}
+  .btn-danger-ghost:hover{ background: var(--danger-soft); color: var(--danger);}
+  .btn-sm{ padding: 6px 10px; font-size: 12.5px; border-radius: 8px;}
+  .icon-btn{ width: 30px; height: 30px; padding:0; justify-content:center;}
+
+  /* Layout of the quote page */
+  .grid{ display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;}
+
+  /* Sections */
+  .section{ background: var(--card); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-sm);}
+  .section + .section{ margin-top: 16px;}
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom: 16px;}
+  .section-title{ font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); display:flex; align-items:center; gap:10px;}
+  .section-title .count{ background: var(--tint); color: var(--ink-2); padding: 2px 7px; border-radius: 999px; font-size:11px; letter-spacing: 0;}
+
+  /* Client fields */
+  .fields{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;}
+  .field label{ display:block; font-size: 12px; color: var(--ink-3); margin-bottom: 6px; font-weight: 500;}
+  .field input, .field select, .field textarea{
+    width:100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--hair);
+    background: var(--bg-soft); color: var(--ink); font: inherit; font-size: 13.5px; transition: all .12s;
+  }
+  .field input:hover, .field select:hover{ background:#fff; border-color: var(--ink-4);}
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; background:#fff; border-color: var(--ink); box-shadow: 0 0 0 3px oklch(0.22 0.005 80 / 0.08);}
+  .field input::placeholder{ color: var(--ink-4);}
+
+  /* Products table */
+  .prod-table{ width:100%; border-collapse: separate; border-spacing:0;}
+  .prod-table thead th{
+    text-align: left; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-3); padding: 0 12px 10px; border-bottom: 1px solid var(--hair);
+  }
+  .prod-table thead th.num-col{ text-align: right;}
+  .prod-table tbody tr{ transition: background .12s;}
+  .prod-table tbody tr:hover{ background: var(--bg-soft);}
+  .prod-table tbody td{ padding: 14px 12px; border-bottom: 1px solid var(--hair-2); vertical-align: top;}
+  .prod-table tbody tr:last-child td{ border-bottom: none;}
+  .prod-thumb{
+    width: 64px; height: 64px; border-radius: 10px; background: var(--tint); border: 1px solid var(--hair);
+    display:grid; place-items:center; color: var(--ink-3); flex-shrink:0;
+  }
+  .prod-cell{ display:flex; gap:14px; align-items:flex-start;}
+  .prod-title{ font-weight: 600; font-size: 14px; color: var(--ink); letter-spacing: -0.005em;}
+  .prod-specs{ font-size: 12.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.5;}
+  .spec-chips{ display:flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;}
+  .spec-chip{ display:inline-flex; align-items:center; gap:4px; padding: 2px 8px; border-radius: 5px; background: var(--tint); color: var(--ink-2); font-size: 11.5px;}
+  .prod-notes{ margin-top: 6px; font-size: 12px; color: var(--ink-3); font-style: italic;}
+  .qty-input{ width: 56px; padding: 6px 8px; text-align: center; border:1px solid var(--hair); border-radius: 7px; font: inherit; font-size: 13px; background:#fff; font-variant-numeric: tabular-nums;}
+  .qty-input:focus{ outline:none; border-color: var(--ink); box-shadow: 0 0 0 3px oklch(0.22 0.005 80 / 0.08);}
+  .row-total{ font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;}
+  .unit-price{ color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums;}
+  .row-actions{ display:flex; gap: 2px; justify-content: flex-end; opacity: 0; transition: opacity .14s;}
+  tr:hover .row-actions{ opacity: 1;}
+  tr.empty-row td{ padding: 28px; text-align: center; color: var(--ink-3); border-bottom: none;}
+
+  /* Add product bar */
+  .add-bar{ margin-top: 14px; display:flex; gap:10px; align-items:center; padding: 12px; border: 1px dashed var(--hair); border-radius: 12px; color: var(--ink-3); cursor:pointer; transition: all .14s;}
+  .add-bar:hover{ border-color: var(--ink-4); color: var(--ink); background: var(--bg-soft);}
+  .add-bar .plus{ width:24px; height:24px; border-radius:6px; background: var(--tint); display:grid; place-items:center;}
+
+  /* Summary */
+  .summary{ position: sticky; top: 24px;}
+  .summary .row{ display:flex; justify-content: space-between; padding: 10px 0; font-size: 13.5px; color: var(--ink-2);}
+  .summary .row.sub{ border-top: 1px solid var(--hair); margin-top: 4px; padding-top: 14px;}
+  .summary .row b{ font-weight: 500; color: var(--ink);}
+  .summary .total{ margin-top: 10px; padding: 18px 0 6px; border-top: 1px solid var(--ink); display:flex; justify-content: space-between; align-items: baseline;}
+  .summary .total .label{ font-size: 13px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase;}
+  .summary .total .val{ font-family: "Instrument Serif"; font-size: 38px; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums;}
+  .save-btn{ width: 100%; margin-top: 18px; justify-content: center; padding: 12px;}
+  .save-sub{ text-align:center; color: var(--ink-3); font-size: 11.5px; margin-top: 10px;}
+
+  /* Notes block */
+  .notes-block{ margin-top: 14px; font-size: 12.5px; color: var(--ink-3);}
+  .notes-block textarea{ resize: vertical; min-height: 60px;}
+
+  /* ===== Modal ===== */
+  .modal-scrim{ position: fixed; inset: 0; background: oklch(0.2 0.005 80 / .42); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 50; animation: fade .18s ease-out;}
+  .modal-scrim.open{ display: flex;}
+  @keyframes fade{ from{ opacity:0;} to{opacity:1;}}
+  @keyframes lift{ from{ opacity: 0; transform: translateY(10px) scale(.98);} to{opacity:1; transform: translateY(0) scale(1);}}
+  .modal{ background: #fff; border-radius: 20px; width: 860px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); display:flex; flex-direction: column; box-shadow: var(--shadow-lg); animation: lift .22s cubic-bezier(.2,.8,.2,1);}
+  .modal-head{ padding: 20px 24px 18px; border-bottom: 1px solid var(--hair); display:flex; align-items:center; justify-content: space-between;}
+  .modal-title{ font-size: 18px; font-weight: 500; letter-spacing: -0.01em;}
+  .modal-sub{ color: var(--ink-3); font-size: 12.5px; margin-top: 2px;}
+  .modal-body{ padding: 24px 28px; overflow-y: auto;}
+  .modal-foot{ padding: 16px 24px; border-top: 1px solid var(--hair); display:flex; align-items:center; justify-content: space-between; gap: 12px;}
+
+  /* Stepper */
+  .stepper{ display:flex; align-items:center; gap: 10px; padding: 0 24px; margin-top: 6px;}
+  .step{ display:flex; align-items:center; gap: 10px; color: var(--ink-3); font-size: 12.5px;}
+  .step .dot{ width: 22px; height: 22px; border-radius: 50%; display:grid; place-items:center; background: var(--tint); color: var(--ink-3); font-size: 11px; font-weight: 600; border: 1px solid var(--hair);}
+  .step.active .dot{ background: var(--ink); color:#fff; border-color: var(--ink);}
+  .step.done .dot{ background: var(--ok); color:#fff; border-color: var(--ok);}
+  .step.active, .step.done{ color: var(--ink);}
+  .step-line{ width: 32px; height: 1px; background: var(--hair);}
+
+  /* Step content */
+  .step-panel{ display:none;}
+  .step-panel.show{ display: block;}
+  .type-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px;}
+  .type-card{ border: 1px solid var(--hair); border-radius: 14px; padding: 18px; cursor:pointer; transition: all .14s; background: #fff;}
+  .type-card:hover{ border-color: var(--ink-4); transform: translateY(-1px); box-shadow: var(--shadow-sm);}
+  .type-card.selected{ border-color: var(--ink); box-shadow: 0 0 0 3px oklch(0.22 0.005 80 / 0.08);}
+  .type-icon{ width: 100%; aspect-ratio: 1.4/1; border-radius: 10px; background: var(--tint); display:grid; place-items:center; color: var(--ink-2); margin-bottom: 12px;}
+  .type-name{ font-weight: 600; font-size: 14px;}
+  .type-desc{ font-size: 12px; color: var(--ink-3); margin-top: 2px;}
+
+  .two-col{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+  .measure-row{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end;}
+  .pill-group{ display:flex; flex-wrap: wrap; gap:6px;}
+  .pill{ padding: 7px 12px; border-radius: 999px; border: 1px solid var(--hair); background: #fff; color: var(--ink-2); font-size: 12.5px; cursor:pointer; transition: all .14s;}
+  .pill:hover{ border-color: var(--ink-4);}
+  .pill.selected{ background: var(--ink); color:#fff; border-color: var(--ink);}
+  .color-swatches{ display:flex; gap:8px;}
+  .swatch{ width: 32px; height: 32px; border-radius: 8px; cursor: pointer; border: 1px solid var(--hair); position: relative; transition: transform .1s;}
+  .swatch:hover{ transform: scale(1.06);}
+  .swatch.selected::after{ content:""; position: absolute; inset: -4px; border: 1.5px solid var(--ink); border-radius: 10px;}
+
+  .access-list{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+  .access-item{ display:flex; align-items:center; gap: 12px; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 10px; cursor: pointer; transition: all .14s;}
+  .access-item:hover{ border-color: var(--ink-4); background: var(--bg-soft);}
+  .access-item.selected{ border-color: var(--ink); background: var(--bg-soft);}
+  .access-item .chk{ width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--hair); display:grid; place-items:center; flex-shrink:0;}
+  .access-item.selected .chk{ background: var(--ink); border-color: var(--ink); color:#fff;}
+  .access-info{ flex: 1;}
+  .access-name{ font-weight: 500; font-size: 13.5px;}
+  .access-price{ font-size: 12px; color: var(--ink-3); margin-top: 1px;}
+
+  .price-estimate{ margin-top: 18px; padding: 16px; background: var(--bg-soft); border-radius: 12px; display:flex; align-items: center; justify-content: space-between; border: 1px solid var(--hair);}
+  .price-estimate .lab{ font-size: 12px; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase;}
+  .price-estimate .val{ font-family: "Instrument Serif"; font-size: 28px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;}
+
+  /* PDF Preview modal */
+  .pdf-modal{ width: 760px;}
+  .pdf-page{ background:#fff; border: 1px solid var(--hair); border-radius: 6px; padding: 44px 48px; box-shadow: var(--shadow-sm); font-size: 12px; color: var(--ink);}
+  .pdf-head{ display:flex; justify-content:space-between; align-items: flex-start; padding-bottom: 18px; border-bottom: 2px solid var(--ink);}
+  .pdf-logo{ display:flex; gap: 10px; align-items:center;}
+  .pdf-logo .mark{ width:36px; height:36px; border-radius:8px; background: var(--ink); color:#fff; display:grid; place-items:center; font-family:"Instrument Serif"; font-size:20px; font-style: italic;}
+  .pdf-biz{ font-weight: 600; font-size: 13px;}
+  .pdf-biz-sub{ color: var(--ink-3); font-size: 11px;}
+  .pdf-meta{ text-align: right; font-size: 11px; color: var(--ink-2);}
+  .pdf-meta h3{ margin:0 0 4px; font-family:"Instrument Serif"; font-size: 22px; font-weight: 400; color: var(--ink); letter-spacing: -0.01em;}
+  .pdf-client{ display:grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 22px 0;}
+  .pdf-client h4{ font-size: 10px; margin:0 0 4px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 500;}
+  .pdf-table{ width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 14px;}
+  .pdf-table th{ text-align: left; padding: 8px 10px; background: var(--bg-soft); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 500;}
+  .pdf-table td{ padding: 10px; border-bottom: 1px solid var(--hair-2); vertical-align: top;}
+  .pdf-table .num-col{ text-align: right; font-variant-numeric: tabular-nums;}
+  .pdf-totals{ margin-top: 18px; display:flex; justify-content: flex-end;}
+  .pdf-totals table{ min-width: 240px; font-size: 11.5px;}
+  .pdf-totals td{ padding: 5px 8px;}
+  .pdf-totals tr.total td{ font-weight: 600; font-size: 13px; border-top: 1.5px solid var(--ink); padding-top: 8px;}
+
+  /* Toast */
+  .toast{ position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color:#fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 100;}
+  .toast.show{ opacity: 1; transform: translateX(-50%) translateY(0);}
+
+  /* Kbd hint */
+  kbd{ font-family: inherit; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--tint); border: 1px solid var(--hair); color: var(--ink-3);}
+
+  /* Small helpers */
+  .row-flex{ display:flex; align-items:center; gap: 8px;}
+  .muted{ color: var(--ink-3);}
+  .divider{ height:1px; background: var(--hair); margin: 20px 0;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ================= Sidebar ================= -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">a</div>
+      <div>
+        <div class="brand-name">Aluval</div>
+        <div class="brand-sub">Cotizador</div>
+      </div>
+    </div>
+
+    <div class="nav-group">Trabajo</div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8l5-3z"/><path d="M9 5v3H4"/></svg>
+      Nueva cotización
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+      Cotizaciones
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      Clientes
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Catálogo
+    </div>
+
+    <div class="nav-group">Sistema</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Ajustes
+    </div>
+
+    <div class="side-foot">
+      <div class="avatar">MR</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Mario Rivera</div>
+        <div style="font-size: 11px; color: var(--ink-3);">Aluval MX</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= Main ================= -->
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="crumbs">
+          <span>Cotizaciones</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          Nueva
+        </div>
+        <h1>Crear cotización <span class="tag-draft">Borrador</span></h1>
+        <div class="quote-meta">
+          <div><b>Folio</b> · <span class="mono">COT-2026-0428</span></div>
+          <div><b>Fecha</b> · 17 abr 2026</div>
+          <div><b>Validez</b> · 30 días</div>
+          <div><b>Autoguardado</b> · <span style="color: var(--ok);">● hace 4s</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btn-preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          Vista previa PDF
+        </button>
+        <button class="btn-primary btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l5 5L20 7"/></svg>
+          Guardar
+        </button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: content -->
+      <div>
+        <!-- Client info -->
+        <section class="section">
+          <div class="section-head">
+            <div class="section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+              Información del cliente
+            </div>
+            <button class="btn btn-sm btn-ghost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              Buscar cliente existente
+            </button>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label>Nombre completo</label>
+              <input type="text" placeholder="Ej. Laura Mendoza García" />
+            </div>
+            <div class="field">
+              <label>Correo electrónico</label>
+              <input type="email" placeholder="laura@correo.com" />
+            </div>
+            <div class="field">
+              <label>Teléfono</label>
+              <input type="tel" placeholder="+52 55 0000 0000" />
+            </div>
+          </div>
+          <div class="fields" style="margin-top: 16px; grid-template-columns: 1fr 1fr;">
+            <div class="field">
+              <label>Dirección del proyecto <span class="muted" style="font-weight:400;">(opcional)</span></label>
+              <input type="text" placeholder="Calle, número, colonia, ciudad" />
+            </div>
+            <div class="field">
+              <label>Referencia del proyecto <span class="muted" style="font-weight:400;">(opcional)</span></label>
+              <input type="text" placeholder="Ej. Casa Polanco, Oficina matriz…" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Products -->
+        <section class="section">
+          <div class="section-head">
+            <div class="section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+              Productos <span class="count" id="prod-count">4</span>
+            </div>
+            <div class="row-flex">
+              <span class="muted" style="font-size: 12px;">Tip: presiona <kbd>N</kbd> para agregar</span>
+              <button class="btn btn-primary btn-sm" onclick="openWizard()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Agregar producto
+              </button>
+            </div>
+          </div>
+
+          <table class="prod-table">
+            <thead>
+              <tr>
+                <th style="width: 50%;">Producto</th>
+                <th style="width: 10%;" class="num-col">Cant.</th>
+                <th style="width: 15%;" class="num-col">Precio unit.</th>
+                <th style="width: 15%;" class="num-col">Importe</th>
+                <th style="width: 10%;"></th>
+              </tr>
+            </thead>
+            <tbody id="prod-rows">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+
+          <div class="add-bar" onclick="openWizard()">
+            <div class="plus">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            Agregar otro producto al proyecto
+          </div>
+        </section>
+
+        <!-- Notes -->
+        <section class="section">
+          <div class="section-head">
+            <div class="section-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+              Términos y notas
+            </div>
+          </div>
+          <div class="fields" style="grid-template-columns: 1fr 1fr;">
+            <div class="field">
+              <label>Condiciones de pago</label>
+              <select>
+                <option>50% anticipo · 50% contra entrega</option>
+                <option>60% anticipo · 40% contra entrega</option>
+                <option>Pago único al confirmar</option>
+                <option>Crédito 15 días</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tiempo de entrega estimado</label>
+              <select>
+                <option>10–15 días hábiles</option>
+                <option>15–20 días hábiles</option>
+                <option>20–30 días hábiles</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top: 16px;">
+            <label>Notas para el cliente <span class="muted" style="font-weight:400;">(aparecerán en el PDF)</span></label>
+            <textarea placeholder="Ej. Instalación incluida dentro del área metropolitana. Precios en MXN."></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: summary -->
+      <aside class="summary">
+        <div class="section" style="padding: 22px;">
+          <div class="section-title" style="margin-bottom: 14px;">Resumen del proyecto</div>
+
+          <div class="row"><span>Productos</span><b class="num" id="sum-items">4 items</b></div>
+          <div class="row"><span>Subtotal</span><b class="num" id="sum-sub">$0.00</b></div>
+          <div class="row"><span>IVA (16%)</span><b class="num" id="sum-iva">$0.00</b></div>
+
+          <div class="total">
+            <div class="label">Total</div>
+            <div class="val" id="sum-total">$0.00</div>
+          </div>
+
+          <button class="btn btn-ok save-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            Guardar cotización
+          </button>
+
+          <div class="save-sub">El cliente no verá esta cotización hasta que la envíes.</div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; flex-direction: column; gap: 4px;">
+            <button class="btn btn-ghost" style="justify-content: flex-start;" id="btn-preview-2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+              Vista previa PDF
+            </button>
+            <button class="btn btn-ghost" style="justify-content: flex-start;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+              Enviar por WhatsApp
+            </button>
+            <button class="btn btn-ghost" style="justify-content: flex-start;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              Enviar por correo
+            </button>
+            <button class="btn btn-ghost" style="justify-content: flex-start;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="2" width="8" height="4" rx="1"/><rect x="3" y="8" width="18" height="12" rx="2"/></svg>
+              Duplicar como nueva
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- ================= Wizard Modal ================= -->
+<div class="modal-scrim" id="wizard">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Agregar producto</div>
+        <div class="modal-sub">Configura el producto en 3 pasos rápidos.</div>
+      </div>
+      <button class="btn-ghost btn icon-btn" onclick="closeWizard()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="stepper">
+      <div class="step active" data-step="1"><div class="dot">1</div> Tipo</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="2"><div class="dot">2</div> Medidas y perfil</div>
+      <div class="step-line"></div>
+      <div class="step" data-step="3"><div class="dot">3</div> Accesorios y notas</div>
+    </div>
+
+    <div class="modal-body">
+      <!-- Step 1 -->
+      <div class="step-panel show" data-panel="1">
+        <div class="field" style="margin-bottom: 16px;">
+          <label>Tipo de producto</label>
+        </div>
+        <div class="type-grid">
+          <div class="type-card selected" onclick="selectType(this, 'Ventana corrediza')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><path d="M30 2v42"/><path d="M16 23h12M32 23h12" stroke-dasharray="2 2"/></svg>
+            </div>
+            <div class="type-name">Ventana corrediza</div>
+            <div class="type-desc">Dos hojas, apertura horizontal</div>
+          </div>
+          <div class="type-card" onclick="selectType(this, 'Ventana abatible')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><path d="M2 2l28 21L2 44" stroke-dasharray="2 2"/></svg>
+            </div>
+            <div class="type-name">Ventana abatible</div>
+            <div class="type-desc">Una hoja, apertura vertical</div>
+          </div>
+          <div class="type-card" onclick="selectType(this, 'Ventana fija')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><rect x="8" y="8" width="44" height="30"/></svg>
+            </div>
+            <div class="type-name">Ventana fija</div>
+            <div class="type-desc">Sin apertura, solo vidrio</div>
+          </div>
+          <div class="type-card" onclick="selectType(this, 'Puerta corrediza')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><path d="M30 2v42"/><path d="M4 44h52"/></svg>
+            </div>
+            <div class="type-name">Puerta corrediza</div>
+            <div class="type-desc">Dos hojas piso–techo</div>
+          </div>
+          <div class="type-card" onclick="selectType(this, 'Puerta abatible')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><path d="M2 44c15-10 28-16 56-42" stroke-dasharray="2 2"/></svg>
+            </div>
+            <div class="type-name">Puerta abatible</div>
+            <div class="type-desc">Una hoja con bisagras</div>
+          </div>
+          <div class="type-card" onclick="selectType(this, 'Cancel de baño')">
+            <div class="type-icon">
+              <svg width="60" height="46" viewBox="0 0 60 46" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="56" height="42" rx="1"/><path d="M20 2v42M40 2v42"/></svg>
+            </div>
+            <div class="type-name">Cancel de baño</div>
+            <div class="type-desc">Vidrio templado fijo + hoja</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 20px;">
+          <label>Ubicación en el proyecto</label>
+          <input type="text" placeholder="Ej. Sala, Recámara principal, Cocina…" id="w-ubicacion" />
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-panel" data-panel="2">
+        <div class="field" style="margin-bottom: 10px;"><label>Medidas</label></div>
+        <div class="measure-row">
+          <div class="field">
+            <label style="font-size: 11px;">Ancho (m)</label>
+            <input type="number" step="0.01" value="1.20" id="w-ancho" />
+          </div>
+          <div class="field">
+            <label style="font-size: 11px;">Alto (m)</label>
+            <input type="number" step="0.01" value="0.90" id="w-alto" />
+          </div>
+          <div class="field">
+            <label style="font-size: 11px;">Cantidad</label>
+            <input type="number" min="1" value="1" id="w-cant" />
+          </div>
+        </div>
+
+        <div style="margin-top: 22px;" class="two-col">
+          <div>
+            <div class="field" style="margin-bottom: 8px;"><label>Tipo de cristal</label></div>
+            <div class="pill-group" id="cristal-pills">
+              <div class="pill selected">6mm templado</div>
+              <div class="pill">6mm claro</div>
+              <div class="pill">9mm templado</div>
+              <div class="pill">Doble cristal</div>
+              <div class="pill">Esmerilado</div>
+            </div>
+          </div>
+          <div>
+            <div class="field" style="margin-bottom: 8px;"><label>Perfil de aluminio</label></div>
+            <div class="pill-group" id="perfil-pills">
+              <div class="pill selected">3" Línea española</div>
+              <div class="pill">2" Serie económica</div>
+              <div class="pill">4" Línea europea</div>
+              <div class="pill">Eurovent</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <div class="field" style="margin-bottom: 8px;"><label>Color del perfil</label></div>
+          <div class="color-swatches" id="color-swatches">
+            <div class="swatch selected" style="background: #fff; border-color: var(--ink-4);" title="Blanco"></div>
+            <div class="swatch" style="background: #1a1a1a;" title="Negro"></div>
+            <div class="swatch" style="background: #a8a8a8;" title="Natural"></div>
+            <div class="swatch" style="background: #3a3529;" title="Bronce"></div>
+            <div class="swatch" style="background: #8b6f47;" title="Madera clara"></div>
+            <div class="swatch" style="background: #4a3426;" title="Madera oscura"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-panel" data-panel="3">
+        <div class="field" style="margin-bottom: 10px;"><label>Accesorios incluidos</label></div>
+        <div class="access-list" id="access-list">
+          <div class="access-item" onclick="toggleAccess(this)" data-price="450" data-name="Mosquitero">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Mosquitero</div>
+              <div class="access-price">+ $450</div>
+            </div>
+          </div>
+          <div class="access-item" onclick="toggleAccess(this)" data-price="350" data-name="Cerradura de seguridad">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Cerradura de seguridad</div>
+              <div class="access-price">+ $350</div>
+            </div>
+          </div>
+          <div class="access-item" onclick="toggleAccess(this)" data-price="280" data-name="Manija reforzada">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Manija reforzada</div>
+              <div class="access-price">+ $280</div>
+            </div>
+          </div>
+          <div class="access-item" onclick="toggleAccess(this)" data-price="600" data-name="Instalación">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Mano de obra / Instalación</div>
+              <div class="access-price">+ $600</div>
+            </div>
+          </div>
+          <div class="access-item" onclick="toggleAccess(this)" data-price="320" data-name="Sello hermético">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Sello hermético</div>
+              <div class="access-price">+ $320</div>
+            </div>
+          </div>
+          <div class="access-item" onclick="toggleAccess(this)" data-price="180" data-name="Tornillería premium">
+            <div class="chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+            <div class="access-info">
+              <div class="access-name">Tornillería premium</div>
+              <div class="access-price">+ $180</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 20px;">
+          <label>Observaciones (para el instalador)</label>
+          <textarea placeholder="Ej. Muro de tablaroca, requiere refuerzo. Ventana a 2.4m del piso." id="w-notas"></textarea>
+        </div>
+
+        <div class="price-estimate">
+          <div>
+            <div class="lab">Precio estimado</div>
+            <div style="font-size: 12px; color: var(--ink-3); margin-top: 2px;" id="price-breakdown">1.20 × 0.90 m · 6mm templado · 1 unidad</div>
+          </div>
+          <div class="val" id="w-price">$2,000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="wizard-back" onclick="stepBack()" style="visibility: hidden;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+        Atrás
+      </button>
+      <div class="row-flex" style="gap: 12px;">
+        <span class="muted" style="font-size: 12px;" id="step-label">Paso 1 de 3</span>
+        <button class="btn btn-primary" id="wizard-next" onclick="stepNext()">
+          Siguiente
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PDF Preview Modal ================= -->
+<div class="modal-scrim" id="pdf-preview">
+  <div class="modal pdf-modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Vista previa de la cotización</div>
+        <div class="modal-sub">Así lo verá el cliente en el PDF.</div>
+      </div>
+      <div class="row-flex">
+        <button class="btn btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+          Descargar
+        </button>
+        <button class="btn-ghost btn icon-btn" onclick="closePreview()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6l-12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" style="background: var(--bg-soft);">
+      <div class="pdf-page" id="pdf-content">
+        <div class="pdf-head">
+          <div class="pdf-logo">
+            <div class="mark">a</div>
+            <div>
+              <div class="pdf-biz">Aluval MX</div>
+              <div class="pdf-biz-sub">Cancelería de aluminio · RFC: ALU200101ABC</div>
+            </div>
+          </div>
+          <div class="pdf-meta">
+            <h3>Cotización</h3>
+            <div><b>Folio:</b> COT-2026-0428</div>
+            <div><b>Fecha:</b> 17 abr 2026</div>
+            <div><b>Válida hasta:</b> 17 may 2026</div>
+          </div>
+        </div>
+        <div class="pdf-client">
+          <div>
+            <h4>Cliente</h4>
+            <div>Laura Mendoza García</div>
+            <div>laura@correo.com · +52 55 0000 0000</div>
+          </div>
+          <div>
+            <h4>Proyecto</h4>
+            <div>Casa Polanco</div>
+            <div>Av. Horacio 1500, CDMX</div>
+          </div>
+        </div>
+
+        <table class="pdf-table">
+          <thead>
+            <tr><th>Descripción</th><th class="num-col">Cant.</th><th class="num-col">P. Unit.</th><th class="num-col">Importe</th></tr>
+          </thead>
+          <tbody id="pdf-rows"></tbody>
+        </table>
+
+        <div class="pdf-totals">
+          <table>
+            <tr><td>Subtotal</td><td class="num-col" id="pdf-sub">$0.00</td></tr>
+            <tr><td>IVA (16%)</td><td class="num-col" id="pdf-iva">$0.00</td></tr>
+            <tr class="total"><td>Total</td><td class="num-col" id="pdf-total">$0.00</td></tr>
+          </table>
+        </div>
+
+        <div style="margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--hair); color: var(--ink-3); font-size: 10.5px;">
+          <b style="color: var(--ink-2);">Condiciones:</b> 50% anticipo, 50% contra entrega. Tiempo de entrega estimado: 10–15 días hábiles a partir de la confirmación del anticipo. Precios en pesos mexicanos (MXN). Instalación incluida dentro del área metropolitana.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">Producto agregado</div>
+
+<script>
+  // ============= Seed data =============
+  const products = [
+    {id:1, type:"Ventana corrediza", ubicacion:"Sala",               ancho:1.80, alto:1.20, cristal:"6mm templado", perfil:'3" Línea española', color:"Blanco", cant:1, price:3200, access:["Mosquitero","Cerradura de seguridad"], notas:"Muro de tabique, instalar a 0.9m del piso."},
+    {id:2, type:"Ventana abatible", ubicacion:"Recámara principal",  ancho:0.90, alto:1.10, cristal:"6mm templado", perfil:'3" Línea española', color:"Negro",  cant:2, price:2450, access:["Mosquitero"], notas:""},
+    {id:3, type:"Ventana fija",     ubicacion:"Baño",                 ancho:0.60, alto:0.80, cristal:"Esmerilado",    perfil:'2" Serie económica', color:"Blanco", cant:1, price:1250, access:[], notas:"Cristal esmerilado para privacidad."},
+    {id:4, type:"Puerta corrediza", ubicacion:"Jardín",              ancho:2.40, alto:2.10, cristal:"9mm templado", perfil:'4" Línea europea', color:"Bronce", cant:1, price:8900, access:["Cerradura de seguridad","Manija reforzada","Instalación"], notas:"Acceso principal al jardín."},
+  ];
+
+  // ============= Rendering =============
+  const fmt = n => n.toLocaleString("es-MX", {style:"currency", currency:"MXN"});
+
+  function typeIcon(type){
+    const base = 'viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.3"';
+    if(type.includes("corrediza") && type.includes("Puerta"))
+      return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/><path d="M32 2v44"/><path d="M3 46h58"/></svg>`;
+    if(type.includes("corrediza"))
+      return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/><path d="M32 2v44"/><path d="M18 24h12M34 24h12" stroke-dasharray="2 2"/></svg>`;
+    if(type.includes("abatible") && type.includes("Puerta"))
+      return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/><path d="M2 46c16-12 30-18 60-44" stroke-dasharray="2 2"/></svg>`;
+    if(type.includes("abatible"))
+      return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/><path d="M2 2l30 22L2 46" stroke-dasharray="2 2"/></svg>`;
+    if(type.includes("fija"))
+      return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/><rect x="8" y="8" width="48" height="32"/></svg>`;
+    return `<svg ${base}><rect x="2" y="2" width="60" height="44" rx="1"/></svg>`;
+  }
+
+  function renderRows(){
+    const tbody = document.getElementById("prod-rows");
+    tbody.innerHTML = products.map(p => {
+      const specs = `<div class="spec-chips">` + [p.cristal, p.perfil, p.color, `${p.ancho.toFixed(2)} × ${p.alto.toFixed(2)} m`]
+        .map(s => `<span class="spec-chip">${s}</span>`).join("") + `</div>`;
+      const access = p.access.length ? `<div class="prod-specs"><b style="color:var(--ink-2); font-weight:500;">Incluye:</b> ${p.access.join(" · ")}</div>` : "";
+      const notas = p.notas ? `<div class="prod-notes">"${p.notas}"</div>` : "";
+      return `
+        <tr data-id="${p.id}">
+          <td>
+            <div class="prod-cell">
+              <div class="prod-thumb">${typeIcon(p.type)}</div>
+              <div style="flex:1; min-width:0;">
+                <div class="prod-title">${p.type} <span style="color: var(--ink-3); font-weight: 400;">· ${p.ubicacion}</span></div>
+                <div style="margin-top: 4px;">${specs}</div>
+                ${access}
+                ${notas}
+              </div>
+            </div>
+          </td>
+          <td class="num-col" style="padding-top: 20px;">
+            <input class="qty-input" type="number" min="1" value="${p.cant}" onchange="updateQty(${p.id}, this.value)" />
+          </td>
+          <td class="unit-price" style="padding-top: 22px;">${fmt(p.price)}</td>
+          <td class="row-total" style="padding-top: 22px;">${fmt(p.price * p.cant)}</td>
+          <td style="padding-top: 16px;">
+            <div class="row-actions">
+              <button class="btn btn-ghost icon-btn" title="Duplicar" onclick="duplicate(${p.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              </button>
+              <button class="btn btn-ghost icon-btn" title="Editar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              </button>
+              <button class="btn btn-danger-ghost icon-btn" title="Eliminar" onclick="removeProduct(${p.id})">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    if(products.length === 0){
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5">Aún no hay productos. Usa <b>Agregar producto</b> para empezar.</td></tr>`;
+    }
+
+    document.getElementById("prod-count").textContent = products.length;
+
+    // PDF mirror
+    document.getElementById("pdf-rows").innerHTML = products.map(p => {
+      const desc = `<b>${p.type}</b> — ${p.ubicacion}<br><span style="color: var(--ink-3); font-size: 10.5px;">${p.cristal} · ${p.perfil} · ${p.color} · ${p.ancho.toFixed(2)}×${p.alto.toFixed(2)} m${p.access.length ? ' · '+p.access.join(', ') : ''}</span>`;
+      return `<tr><td>${desc}</td><td class="num-col">${p.cant}</td><td class="num-col">${fmt(p.price)}</td><td class="num-col">${fmt(p.price*p.cant)}</td></tr>`;
+    }).join("");
+
+    updateTotals();
+  }
+
+  function updateTotals(){
+    const sub = products.reduce((s,p)=> s + p.price*p.cant, 0);
+    const iva = sub * 0.16;
+    const total = sub + iva;
+    document.getElementById("sum-items").textContent = `${products.reduce((s,p)=>s+p.cant,0)} items`;
+    document.getElementById("sum-sub").textContent = fmt(sub);
+    document.getElementById("sum-iva").textContent = fmt(iva);
+    document.getElementById("sum-total").textContent = fmt(total);
+    document.getElementById("pdf-sub").textContent = fmt(sub);
+    document.getElementById("pdf-iva").textContent = fmt(iva);
+    document.getElementById("pdf-total").textContent = fmt(total);
+  }
+
+  function updateQty(id, v){
+    const p = products.find(x => x.id === id);
+    p.cant = Math.max(1, parseInt(v) || 1);
+    renderRows();
+  }
+
+  function duplicate(id){
+    const p = products.find(x => x.id === id);
+    const copy = {...p, id: Date.now(), access:[...p.access]};
+    const idx = products.indexOf(p);
+    products.splice(idx+1, 0, copy);
+    renderRows();
+    toast("Producto duplicado");
+    // briefly highlight
+    setTimeout(()=>{
+      const row = document.querySelector(`tr[data-id="${copy.id}"]`);
+      if(row){ row.style.background = 'var(--accent-soft)'; setTimeout(()=> row.style.background='', 900);}
+    }, 20);
+  }
+
+  function removeProduct(id){
+    const idx = products.findIndex(x => x.id === id);
+    if(idx >= 0){ products.splice(idx, 1); renderRows(); toast("Producto eliminado"); }
+  }
+
+  // ============= Toast =============
+  let toastT;
+  function toast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(()=> el.classList.remove("show"), 1800);
+  }
+
+  // ============= Wizard =============
+  let currentStep = 1;
+  let wizardState = { type: "Ventana corrediza", cristal: "6mm templado", perfil: '3" Línea española', color: "Blanco", access: [] };
+
+  function openWizard(){
+    currentStep = 1;
+    updateStepper();
+    document.getElementById("wizard").classList.add("open");
+  }
+  function closeWizard(){ document.getElementById("wizard").classList.remove("open"); }
+
+  function updateStepper(){
+    document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("show", +p.dataset.panel === currentStep));
+    document.querySelectorAll("[data-step]").forEach(s => {
+      const n = +s.dataset.step;
+      s.classList.toggle("active", n === currentStep);
+      s.classList.toggle("done", n < currentStep);
+    });
+    document.getElementById("wizard-back").style.visibility = currentStep === 1 ? "hidden" : "visible";
+    document.getElementById("wizard-next").innerHTML = currentStep === 3
+      ? 'Agregar al proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>'
+      : 'Siguiente <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>';
+    document.getElementById("step-label").textContent = `Paso ${currentStep} de 3`;
+    updateEstimate();
+  }
+
+  function stepNext(){
+    if(currentStep < 3){ currentStep++; updateStepper(); }
+    else { commitWizard(); }
+  }
+  function stepBack(){ if(currentStep > 1){ currentStep--; updateStepper(); } }
+
+  function selectType(el, name){
+    document.querySelectorAll(".type-card").forEach(c => c.classList.remove("selected"));
+    el.classList.add("selected");
+    wizardState.type = name;
+  }
+
+  document.querySelectorAll("#cristal-pills .pill").forEach(p => p.onclick = ()=>{
+    document.querySelectorAll("#cristal-pills .pill").forEach(x => x.classList.remove("selected"));
+    p.classList.add("selected"); wizardState.cristal = p.textContent; updateEstimate();
+  });
+  document.querySelectorAll("#perfil-pills .pill").forEach(p => p.onclick = ()=>{
+    document.querySelectorAll("#perfil-pills .pill").forEach(x => x.classList.remove("selected"));
+    p.classList.add("selected"); wizardState.perfil = p.textContent; updateEstimate();
+  });
+  document.querySelectorAll("#color-swatches .swatch").forEach(s => s.onclick = ()=>{
+    document.querySelectorAll("#color-swatches .swatch").forEach(x => x.classList.remove("selected"));
+    s.classList.add("selected"); wizardState.color = s.title; updateEstimate();
+  });
+
+  function toggleAccess(el){
+    el.classList.toggle("selected");
+    const name = el.dataset.name;
+    if(el.classList.contains("selected")) wizardState.access.push(name);
+    else wizardState.access = wizardState.access.filter(a => a !== name);
+    updateEstimate();
+  }
+
+  function updateEstimate(){
+    const ancho = parseFloat(document.getElementById("w-ancho")?.value || 1.2);
+    const alto  = parseFloat(document.getElementById("w-alto")?.value  || 0.9);
+    const cant  = parseInt(document.getElementById("w-cant")?.value    || 1);
+    const m2 = ancho * alto;
+    let unit = 1400 * m2;
+    if(wizardState.cristal.includes("9mm")) unit *= 1.6;
+    if(wizardState.cristal.includes("Doble")) unit *= 1.8;
+    if(wizardState.perfil.includes("4\"")) unit *= 1.3;
+    if(wizardState.type.includes("Puerta")) unit *= 1.5;
+    document.querySelectorAll("#access-list .access-item.selected").forEach(el => {
+      unit += parseFloat(el.dataset.price);
+    });
+    unit = Math.round(unit / 50) * 50;
+    wizardState._unit = unit;
+    wizardState._ancho = ancho;
+    wizardState._alto = alto;
+    wizardState._cant = cant;
+    const pe = document.getElementById("w-price");
+    if(pe) pe.textContent = fmt(unit * cant);
+    const pb = document.getElementById("price-breakdown");
+    if(pb) pb.textContent = `${ancho.toFixed(2)} × ${alto.toFixed(2)} m · ${wizardState.cristal} · ${cant} ${cant===1?'unidad':'unidades'}`;
+  }
+  ["w-ancho","w-alto","w-cant"].forEach(id => {
+    document.addEventListener("input", e => { if(e.target.id === id) updateEstimate(); });
+  });
+
+  function commitWizard(){
+    updateEstimate();
+    const ubicacion = document.getElementById("w-ubicacion").value.trim() || "Sin ubicación";
+    const notas = document.getElementById("w-notas").value.trim();
+    const p = {
+      id: Date.now(),
+      type: wizardState.type,
+      ubicacion,
+      ancho: wizardState._ancho,
+      alto: wizardState._alto,
+      cristal: wizardState.cristal,
+      perfil: wizardState.perfil,
+      color: wizardState.color,
+      cant: wizardState._cant,
+      price: wizardState._unit,
+      access: [...wizardState.access],
+      notas,
+    };
+    products.push(p);
+    renderRows();
+    closeWizard();
+    toast("Producto agregado al proyecto");
+    // Reset wizard state minimally
+    wizardState.access = [];
+    document.querySelectorAll("#access-list .access-item.selected").forEach(e => e.classList.remove("selected"));
+    document.getElementById("w-ubicacion").value = "";
+    document.getElementById("w-notas").value = "";
+  }
+
+  // ============= PDF Preview =============
+  function openPreview(){ document.getElementById("pdf-preview").classList.add("open"); }
+  function closePreview(){ document.getElementById("pdf-preview").classList.remove("open"); }
+  document.getElementById("btn-preview").onclick = openPreview;
+  document.getElementById("btn-preview-2").onclick = openPreview;
+
+  // scrim click to close
+  document.querySelectorAll(".modal-scrim").forEach(s => s.addEventListener("click", e => {
+    if(e.target === s) s.classList.remove("open");
+  }));
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape"){ document.querySelectorAll(".modal-scrim.open").forEach(x => x.classList.remove("open")); }
+    if(e.key === "n" || e.key === "N"){
+      if(document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA"){
+        openWizard();
+      }
+    }
+  });
+
+  // Initial render
+  renderRows();
+</script>
+
+</body>
+</html>
